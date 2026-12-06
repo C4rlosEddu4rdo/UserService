@@ -1,9 +1,11 @@
 package user_service.controller;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import user_service.domain.User;
+import user_service.dto.request.UserPostRequest;
 import user_service.dto.response.UserGetResponse;
 import user_service.mapper.UserMapper;
 import user_service.service.UserService;
@@ -29,6 +31,14 @@ public class UserController {
         var user = userService.findByIdOrElseThrow(id);
         var userGetResponse = userMapper.userToUserGetResponse(user);
         return ResponseEntity.ok(userGetResponse);
+    }
+
+    @PostMapping
+    public ResponseEntity<UserGetResponse> save(@RequestBody UserPostRequest userPostRequest) {
+        User user = userMapper.userPostRequestToUser(userPostRequest);
+        User userSave = userService.save(user);
+        var userGetResponse = userMapper.userToUserGetResponse(userSave);
+        return ResponseEntity.status(HttpStatus.CREATED).body(userGetResponse);
     }
 
 }

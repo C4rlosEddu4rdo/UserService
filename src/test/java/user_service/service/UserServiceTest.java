@@ -66,4 +66,11 @@ public class UserServiceTest {
         Assertions.assertThatException().isThrownBy(() -> userService.findByIdOrElseThrow(idNotExist))
                 .isInstanceOf(ResponseStatusException.class).withMessageContaining("User not found");
     }
+    @Test
+    void save_CreatedUser_WhenSuccessful() {
+        User userNewSave = userUtil.newSave();
+        BDDMockito.when(userRepository.save(userNewSave)).thenReturn(userNewSave);
+        User save = userService.save(userNewSave);
+        Assertions.assertThat(save).isEqualTo(userNewSave).hasNoNullFieldsOrProperties();
+    }
 }

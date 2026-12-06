@@ -19,4 +19,7 @@ public class UserUtil {
     public List<User> getUsers() {
         return users;
     }
+    public User newSave() {
+        return User.builder().id(3L).firstName("Carlos").lastName("Edu").email("NovoEmail@gmail.com").build();
+    }
 }

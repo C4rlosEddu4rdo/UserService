@@ -2,6 +2,7 @@ package user_service.mapper;
 
 import org.mapstruct.Mapper;
 import user_service.domain.User;
+import user_service.dto.request.UserPostRequest;
 import user_service.dto.response.UserGetResponse;
 
 import java.util.List;
@@ -11,4 +12,6 @@ public interface UserMapper {
     UserGetResponse userToUserGetResponse(User user);
 
     List<UserGetResponse> toUserGetResponseList(List<User> users);
+
+    User userPostRequestToUser(UserPostRequest userPostRequest);
 }

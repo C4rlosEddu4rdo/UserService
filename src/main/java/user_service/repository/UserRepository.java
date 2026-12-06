@@ -24,5 +24,11 @@ public class UserRepository {
     public Optional<User> findById(long id) {
         return userData.getUsers().stream().filter(user -> user.getId() == id).findFirst();
     }
+    public User save(User user) {
+        var newId = userData.getUsers().stream().mapToLong(User::getId).max().orElse(0L) + 1;
+        user.setId(newId);
+        userData.getUsers().add(user);
+        return user;
+    }
 
 }

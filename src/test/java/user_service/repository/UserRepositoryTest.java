@@ -61,4 +61,14 @@ public class UserRepositoryTest {
         var userId = userRepository.findById(999L);
         Assertions.assertThat(userId).isEmpty();
     }
+    @Test
+    void  save_CreatedUser_WhenSuccessful() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        int initialListSize = userList.size();
+        User userNewSave = userUtil.newSave();
+        User save = userRepository.save(userNewSave);
+        var userId = userRepository.findById(save.getId());
+        Assertions.assertThat(userList).hasSize(initialListSize + 1);
+        Assertions.assertThat(userId).isPresent().contains(save);
+    }
 }

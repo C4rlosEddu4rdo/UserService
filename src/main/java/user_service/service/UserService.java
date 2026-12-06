@@ -20,6 +20,9 @@ public class UserService {
     public User findByIdOrElseThrow(long id) {
         return userRepository.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
     }
+    public User save(User user) {
+        return userRepository.save(user);
+    }
 
 
 

@@ -1,14 +1,11 @@
 package user_service.domain;
 
-import lombok.Builder;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.ToString;
+import lombok.*;
 
 @Builder
 @Getter
 @EqualsAndHashCode(onlyExplicitlyIncluded = true)
-
+@Setter
 public class User {
     private Long id;
     private String firstName;
