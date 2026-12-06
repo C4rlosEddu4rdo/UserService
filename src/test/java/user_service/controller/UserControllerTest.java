@@ -117,6 +117,20 @@ public class UserControllerTest {
         mockMvc.perform(MockMvcRequestBuilders.delete(URL+"/{id}",idNotExist)).andDo(MockMvcResultHandlers.print())
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
+    @Test
+    void update_UpdatedUser_WhenSuccessful() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.fileRead("user/put-request-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.put(URL).content(response).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+    @Test
+    void update_ThrownResponseStatusException_WhenUserNotFound() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.fileRead("user/put-request-404.json");
+        mockMvc.perform(MockMvcRequestBuilders.put(URL).content(response).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
 
 
 }

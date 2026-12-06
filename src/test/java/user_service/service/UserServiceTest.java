@@ -90,4 +90,21 @@ public class UserServiceTest {
                 .withMessageContaining("User not found");
         BDDMockito.then(userRepository).shouldHaveNoMoreInteractions();
     }
+    @Test
+    void update_UpdatedUser_WhenSuccessful() {
+        User firstUser = userList.getFirst();
+        User userUpdate = User.builder().id(firstUser.getId())
+                .firstName("newName").lastName("newName").email("newEmail@gamil.com").build();
+        BDDMockito.when(userRepository.findById(firstUser.getId())).thenReturn(Optional.of(firstUser));
+        Assertions.assertThatNoException().isThrownBy(() -> userService.update(userUpdate));
+        BDDMockito.then(userRepository).should().update(firstUser);
+    }
+    @Test
+    void update_ThrownResponseStatusException_WhenUserNotFound() {
+        User firstUser = userList.getFirst();
+        BDDMockito.when(userRepository.findById(firstUser.getId())).thenReturn(Optional.empty());
+        Assertions.assertThatException().isThrownBy(() -> userService.update(firstUser))
+                .isInstanceOf(ResponseStatusException.class).withMessageContaining("User not found");
+        BDDMockito.then(userRepository).shouldHaveNoMoreInteractions();
+    }
 }

@@ -33,5 +33,9 @@ public class UserRepository {
     public void delete(User user) {
         userData.getUsers().remove(user);
     }
+    public void update(User user) {
+        var usersList = userData.getUsers();
+        usersList.stream().filter(u -> u.getId().equals(user.getId())).findFirst().ifPresent(userIndex -> usersList.set(usersList.indexOf(userIndex), user));
+    }
 
 }

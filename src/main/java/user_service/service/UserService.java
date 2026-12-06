@@ -27,6 +27,10 @@ public class UserService {
         User userRemove = findByIdOrElseThrow(id);
         userRepository.delete(userRemove);
     }
+    public void update(User user) {
+        findByIdOrElseThrow(user.getId());
+        userRepository.update(user);
+    }
 
 
 

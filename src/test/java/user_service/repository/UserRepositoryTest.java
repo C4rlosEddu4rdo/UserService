@@ -1,6 +1,7 @@
 package user_service.repository;
 
 import org.assertj.core.api.Assertions;
+import org.hibernate.sql.Update;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
@@ -14,6 +15,7 @@ import user_service.domain.User;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class UserRepositoryTest {
@@ -78,5 +80,22 @@ public class UserRepositoryTest {
         User firstUser = userList.getFirst();
         userRepository.delete(firstUser);
         Assertions.assertThat(userList).hasSize(initialListSize - 1).isNotEmpty().doesNotContain(firstUser);
+    }
+    @Test
+    void update_UpdatedUser_WhenSuccessful() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        int initialListSize = userList.size();
+        User firstUser = userList.getFirst();
+
+        User userUpdate = User.builder().id(firstUser.getId())
+                .firstName("newName").lastName("newName").email("newEmail@gamil.com").build();
+        userRepository.update(userUpdate);
+
+        User firstUserUpdated = userList.getFirst();
+
+        Assertions.assertThat(userList).hasSize(initialListSize);
+        Assertions.assertThat(firstUserUpdated).usingRecursiveComparison().isEqualTo(userUpdate);
+
+
     }
 }

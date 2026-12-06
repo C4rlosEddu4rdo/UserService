@@ -6,6 +6,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 import user_service.domain.User;
 import user_service.dto.request.UserPostRequest;
+import user_service.dto.request.UserPutRequest;
 import user_service.dto.response.UserGetResponse;
 import user_service.mapper.UserMapper;
 import user_service.service.UserService;
@@ -43,6 +44,12 @@ public class UserController {
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable long id) {
         userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
+    @PutMapping
+    public ResponseEntity<Void> update(@RequestBody UserPutRequest userPutRequest) {
+        User user = userMapper.toUser(userPutRequest);
+        userService.update(user);
         return ResponseEntity.noContent().build();
     }
 
