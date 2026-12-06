@@ -103,6 +103,20 @@ public class UserControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isCreated())
                 .andExpect(MockMvcResultMatchers.content().json(response));
     }
+    @Test
+    void delete_RemoveUser_WhenSuccessful() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        User firstUser = userList.getFirst();
+        mockMvc.perform(MockMvcRequestBuilders.delete(URL+"/{id}",firstUser.getId())).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+    @Test
+    void delete_ThrownResponseStatusException_WhenUserNotFound() throws Exception {
+        long idNotExist = 99L;
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        mockMvc.perform(MockMvcRequestBuilders.delete(URL+"/{id}",idNotExist)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
 
 
 }

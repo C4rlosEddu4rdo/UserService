@@ -40,5 +40,10 @@ public class UserController {
         var userGetResponse = userMapper.userToUserGetResponse(userSave);
         return ResponseEntity.status(HttpStatus.CREATED).body(userGetResponse);
     }
+    @DeleteMapping("/{id}")
+    public ResponseEntity<Void> delete(@PathVariable long id) {
+        userService.delete(id);
+        return ResponseEntity.noContent().build();
+    }
 
 }

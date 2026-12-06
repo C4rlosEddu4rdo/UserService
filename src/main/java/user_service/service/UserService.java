@@ -23,6 +23,10 @@ public class UserService {
     public User save(User user) {
         return userRepository.save(user);
     }
+    public void delete(long id) {
+        User userRemove = findByIdOrElseThrow(id);
+        userRepository.delete(userRemove);
+    }
 
 
 

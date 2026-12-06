@@ -71,4 +71,12 @@ public class UserRepositoryTest {
         Assertions.assertThat(userList).hasSize(initialListSize + 1);
         Assertions.assertThat(userId).isPresent().contains(save);
     }
+    @Test
+    void delete_RemoveUser_WhenSuccessful() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        int initialListSize = userList.size();
+        User firstUser = userList.getFirst();
+        userRepository.delete(firstUser);
+        Assertions.assertThat(userList).hasSize(initialListSize - 1).isNotEmpty().doesNotContain(firstUser);
+    }
 }

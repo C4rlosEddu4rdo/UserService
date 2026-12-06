@@ -7,6 +7,7 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
+import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 import user_service.commons.UserUtil;
@@ -72,5 +73,21 @@ public class UserServiceTest {
         BDDMockito.when(userRepository.save(userNewSave)).thenReturn(userNewSave);
         User save = userService.save(userNewSave);
         Assertions.assertThat(save).isEqualTo(userNewSave).hasNoNullFieldsOrProperties();
+    }
+    @Test
+    void delete_RemoveUser_WhenSuccessful() {
+        User firstUser = userList.getFirst();
+        BDDMockito.when(userRepository.findById(firstUser.getId())).thenReturn(Optional.of(firstUser));
+        Assertions.assertThatNoException().isThrownBy(() -> userService.delete(firstUser.getId()));
+        BDDMockito.then(userRepository).should().delete(firstUser);
+    }
+    @Test
+    void delete_ThrownResponseStatusException_WhenUserNotFound() {
+        long idNotExist = 99L;
+        BDDMockito.when(userRepository.findById(idNotExist)).thenReturn(Optional.empty());
+        Assertions.assertThatException().isThrownBy(() -> userService.delete(idNotExist))
+                .isInstanceOf(ResponseStatusException.class)
+                .withMessageContaining("User not found");
+        BDDMockito.then(userRepository).shouldHaveNoMoreInteractions();
     }
 }
