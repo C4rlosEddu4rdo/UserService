@@ -1,0 +1,136 @@
+package user_service.controller;
+
+import org.hibernate.metamodel.mapping.internal.CompoundNaturalIdMapping;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.mockito.BDDMockito;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
+import org.springframework.context.annotation.Import;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.bean.override.mockito.MockitoBean;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
+import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
+import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
+import user_service.commons.FileUtils;
+import user_service.commons.UserUtil;
+import user_service.data.UserData;
+import user_service.domain.User;
+import user_service.mapper.UserMapperImpl;
+import user_service.repository.UserRepository;
+import user_service.service.UserService;
+
+import java.io.IOException;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+
+@WebMvcTest(UserController.class)
+@Import({UserService.class, UserRepository.class, UserMapperImpl.class, FileUtils.class, UserUtil.class})
+public class UserControllerTest {
+    private static final String URL = "/v1/user";
+    private List<User> userList = new ArrayList<>();
+    @Autowired
+    private FileUtils fileUtils;
+    @Autowired
+    private MockMvc mockMvc;
+    @Autowired
+    private UserUtil  userUtil;
+    @MockitoBean
+    private UserData userData;
+
+    @BeforeEach
+    void setUp() {
+        userList = userUtil.getUsers();
+    }
+    @Test
+    void listAllUsers_ReturnListOfUsers_WhenArgumentIsNull() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var file = fileUtils.fileRead("user/get-user-null-name-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.get(URL)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().json(file));
+
+    }
+    @Test
+    void listAllUsers_ReturnOneOrMoreUser_WhenSuccessful() throws Exception {
+        User firstUser = userList.getFirst();
+        var expectedList = userList.stream().filter(u -> u.getFirstName().equalsIgnoreCase(firstUser.getFirstName())).toList();
+        BDDMockito.when(userData.getUsers()).thenReturn(expectedList);
+        var file = fileUtils.fileRead("user/get-user-by-name-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName",firstUser.getFirstName())).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().json(file));
+
+    }
+    @Test
+    void listAllUsers_ReturnEmptyList_WhenUserNotFound() throws Exception {
+        String nameNotExist = "x";
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+
+        var file = fileUtils.fileRead("user/get-user-x-name-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.get(URL).param("firstName",nameNotExist)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().json(file));
+
+    }
+    @Test
+    void findById_ThrownResponseStatusException_WhenUserNotFound() throws Exception {
+        long idNotExist = 99L;
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        mockMvc.perform(MockMvcRequestBuilders.get(URL + "/{id}",idNotExist)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+    @Test
+    void findById_ReturnUser_WhenSuccessful() throws Exception {
+        User firstUser = userList.getFirst();
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+
+        var file = fileUtils.fileRead("user/get-user-by-id-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.get(URL+"/{id}",firstUser.getId())).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isOk())
+                .andExpect(MockMvcResultMatchers.content().json(file));
+
+    }
+    @Test
+    void save_CreatedUser_WhenSuccessful() throws Exception{
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+
+        var request = fileUtils.fileRead("user/post-request-200.json");
+        var response = fileUtils.fileRead("user/post-response-201.json");
+        mockMvc.perform(MockMvcRequestBuilders.post(URL).content(request).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isCreated())
+                .andExpect(MockMvcResultMatchers.content().json(response));
+    }
+    @Test
+    void delete_RemoveUser_WhenSuccessful() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        User firstUser = userList.getFirst();
+        mockMvc.perform(MockMvcRequestBuilders.delete(URL+"/{id}",firstUser.getId())).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+    @Test
+    void delete_ThrownResponseStatusException_WhenUserNotFound() throws Exception {
+        long idNotExist = 99L;
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        mockMvc.perform(MockMvcRequestBuilders.delete(URL+"/{id}",idNotExist)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+    @Test
+    void update_UpdatedUser_WhenSuccessful() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.fileRead("user/put-request-200.json");
+        mockMvc.perform(MockMvcRequestBuilders.put(URL).content(response).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNoContent());
+    }
+    @Test
+    void update_ThrownResponseStatusException_WhenUserNotFound() throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var response = fileUtils.fileRead("user/put-request-404.json");
+        mockMvc.perform(MockMvcRequestBuilders.put(URL).content(response).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isNotFound());
+    }
+
+
+}
