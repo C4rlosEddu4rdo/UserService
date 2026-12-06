@@ -48,4 +48,17 @@ public class UserRepositoryTest {
         var users = userRepository.listByFirstName(null);
         Assertions.assertThat(users).isNotNull().isEmpty();
     }
+    @Test
+    void findById_ReturnUser_WhenSuccess() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var firstUser = userList.getFirst();
+        var userId = userRepository.findById(firstUser.getId());
+        Assertions.assertThat(userId).isPresent().get().isEqualTo(firstUser);
+    }
+    @Test
+    void findById_ReturnEmptyList_WhenUserNotFound() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var userId = userRepository.findById(999L);
+        Assertions.assertThat(userId).isEmpty();
+    }
 }

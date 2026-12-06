@@ -2,10 +2,7 @@ package user_service.controller;
 
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
-import org.springframework.web.bind.annotation.RequestParam;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 import user_service.domain.User;
 import user_service.dto.response.UserGetResponse;
 import user_service.mapper.UserMapper;
@@ -26,6 +23,12 @@ public class UserController {
         var userGetResponseList = userMapper.toUserGetResponseList(users);
         return ResponseEntity.ok(userGetResponseList);
 
+    }
+    @GetMapping("/{id}")
+    public ResponseEntity<UserGetResponse> findById(@PathVariable long id) {
+        var user = userService.findByIdOrElseThrow(id);
+        var userGetResponse = userMapper.userToUserGetResponse(user);
+        return ResponseEntity.ok(userGetResponse);
     }
 
 }

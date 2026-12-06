@@ -8,6 +8,7 @@ import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
+import org.springframework.web.server.ResponseStatusException;
 import user_service.commons.UserUtil;
 import user_service.domain.User;
 import user_service.repository.UserRepository;
@@ -15,6 +16,7 @@ import user_service.repository.UserRepository;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
+import java.util.Optional;
 
 @ExtendWith(MockitoExtension.class)
 public class UserServiceTest {
@@ -49,5 +51,19 @@ public class UserServiceTest {
         BDDMockito.when(userRepository.listByFirstName(firstUser.getFirstName())).thenReturn(List.of(firstUser));
         var users = userRepository.listByFirstName(firstUser.getFirstName());
         Assertions.assertThat(users).isNotEmpty().containsExactly(firstUser);
+    }
+    @Test
+    void findByIdOrElseThrown_ReturnUser_WhenSuccess() {
+        var firstUser = userList.getFirst();
+        BDDMockito.when(userRepository.findById(firstUser.getId())).thenReturn(Optional.of(firstUser));
+        var userId = userService.findByIdOrElseThrow(firstUser.getId());
+        Assertions.assertThat(userId).isEqualTo(firstUser);
+    }
+    @Test
+    void findByIdOrElseThrown_ThrownResponseStatusException_WhenUserNotFound() {
+        long idNotExist = 99L;
+        BDDMockito.when(userRepository.findById(idNotExist)).thenReturn(Optional.empty());
+        Assertions.assertThatException().isThrownBy(() -> userService.findByIdOrElseThrow(idNotExist))
+                .isInstanceOf(ResponseStatusException.class).withMessageContaining("User not found");
     }
 }

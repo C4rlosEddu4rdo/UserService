@@ -1,7 +1,9 @@
 package user_service.service;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
+import org.springframework.web.server.ResponseStatusException;
 import user_service.domain.User;
 import user_service.repository.UserRepository;
 
@@ -15,6 +17,10 @@ public class UserService {
     public List<User> listAllOrFindByName(String firstName) {
         return firstName == null ? userRepository.listAllUsers() : userRepository.listByFirstName(firstName);
     }
+    public User findByIdOrElseThrow(long id) {
+        return userRepository.findById(id).orElseThrow(()-> new ResponseStatusException(HttpStatus.NOT_FOUND, "User not found"));
+    }
+
 
 
 }
