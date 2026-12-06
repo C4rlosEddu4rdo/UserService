@@ -1,0 +1,51 @@
+package user_service.repository;
+
+import org.assertj.core.api.Assertions;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.BDDMockito;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+import user_service.commons.UserUtil;
+import user_service.data.UserData;
+import user_service.domain.User;
+
+import java.util.ArrayList;
+import java.util.List;
+
+@ExtendWith(MockitoExtension.class)
+public class UserRepositoryTest {
+    @InjectMocks
+    private UserRepository userRepository;
+    @Mock
+    private UserData userData;
+    private List<User> userList = new ArrayList<>();
+    private final UserUtil userUtil = new UserUtil();
+
+    @BeforeEach
+    void setUp() {
+        userList = userUtil.getUsers();
+    }
+
+    @Test
+    void listAllUsers_ReturnAllUsers_WhenSuccess() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var users = userRepository.listAllUsers();
+        Assertions.assertThat(users).hasSize(userList.size()).hasSameElementsAs(userList);
+    }
+    @Test
+    void listByFirstName_ReturnOneOrMoreUser_WhenUserFound() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var firstUser = userList.getFirst();
+        var users = userRepository.listByFirstName(firstUser.getFirstName());
+        Assertions.assertThat(users).isNotEmpty().hasSameElementsAs(userList.stream().filter(u -> u.getFirstName().equalsIgnoreCase(firstUser.getFirstName())).toList());
+    }
+    @Test
+    void listByFirstName_ReturnEmptyList_WhenUserNotFound() {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var users = userRepository.listByFirstName(null);
+        Assertions.assertThat(users).isNotNull().isEmpty();
+    }
+}

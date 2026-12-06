@@ -1,0 +1,31 @@
+package user_service.controller;
+
+import lombok.RequiredArgsConstructor;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+import org.springframework.web.bind.annotation.RequestParam;
+import org.springframework.web.bind.annotation.RestController;
+import user_service.domain.User;
+import user_service.dto.response.UserGetResponse;
+import user_service.mapper.UserMapper;
+import user_service.service.UserService;
+
+import java.util.List;
+
+@RestController
+@RequestMapping("/v1/user")
+@RequiredArgsConstructor
+public class UserController {
+    private final UserService userService;
+    private final UserMapper userMapper;
+
+    @GetMapping
+    public ResponseEntity<List<UserGetResponse>> listAllUsers( @RequestParam(required = false) String firstName) {
+        var users = userService.listAllOrFindByName(firstName);
+        var userGetResponseList = userMapper.toUserGetResponseList(users);
+        return ResponseEntity.ok(userGetResponseList);
+
+    }
+
+}
