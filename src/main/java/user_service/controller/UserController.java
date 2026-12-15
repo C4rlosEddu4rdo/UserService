@@ -1,5 +1,6 @@
 package user_service.controller;
 
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -35,7 +36,7 @@ public class UserController {
     }
 
     @PostMapping
-    public ResponseEntity<UserGetResponse> save(@RequestBody UserPostRequest userPostRequest) {
+    public ResponseEntity<UserGetResponse> save(@RequestBody @Valid UserPostRequest userPostRequest) {
         User user = userMapper.userPostRequestToUser(userPostRequest);
         User userSave = userService.save(user);
         var userGetResponse = userMapper.userToUserGetResponse(userSave);
@@ -47,7 +48,7 @@ public class UserController {
         return ResponseEntity.noContent().build();
     }
     @PutMapping
-    public ResponseEntity<Void> update(@RequestBody UserPutRequest userPutRequest) {
+    public ResponseEntity<Void> update(@RequestBody @Valid UserPutRequest userPutRequest) {
         User user = userMapper.toUser(userPutRequest);
         userService.update(user);
         return ResponseEntity.noContent().build();

@@ -1,8 +1,11 @@
 package user_service.controller;
 
-import org.hibernate.metamodel.mapping.internal.CompoundNaturalIdMapping;
+import org.assertj.core.api.Assertions;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
+import org.junit.jupiter.params.ParameterizedTest;
+import org.junit.jupiter.params.provider.Arguments;
+import org.junit.jupiter.params.provider.MethodSource;
 import org.mockito.BDDMockito;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.webmvc.test.autoconfigure.WebMvcTest;
@@ -10,6 +13,7 @@ import org.springframework.context.annotation.Import;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.request.MockMvcRequestBuilders;
 import org.springframework.test.web.servlet.result.MockMvcResultHandlers;
 import org.springframework.test.web.servlet.result.MockMvcResultMatchers;
@@ -21,10 +25,11 @@ import user_service.mapper.UserMapperImpl;
 import user_service.repository.UserRepository;
 import user_service.service.UserService;
 
-import java.io.IOException;
 import java.util.ArrayList;
+import java.util.Collection;
 import java.util.Collections;
 import java.util.List;
+import java.util.stream.Stream;
 
 @WebMvcTest(UserController.class)
 @Import({UserService.class, UserRepository.class, UserMapperImpl.class, FileUtils.class, UserUtil.class})
@@ -132,5 +137,57 @@ public class UserControllerTest {
                 .andExpect(MockMvcResultMatchers.status().isNotFound());
     }
 
+    @ParameterizedTest
+    @MethodSource("postParameterizedTest")
+    void save_ThrownBadRequest_WhenIsUserInvalid(String file,List<String> expectedError) throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var invalidResponse = fileUtils.fileRead(file);
+        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.post(URL).content(invalidResponse).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isBadRequest()).andReturn();
+        var error = mvcResult.getResolvedException();
+        Assertions.assertThat(error.getMessage()).contains(expectedError);
+
+    }
+    @ParameterizedTest
+    @MethodSource("putParameterizedTest")
+    void update_ThrownBadRequest_WhenIsUserInvalid(String file,List<String> expectedError) throws Exception {
+        BDDMockito.when(userData.getUsers()).thenReturn(userList);
+        var invalidResponse = fileUtils.fileRead(file);
+        MvcResult mvcResult = mockMvc.perform(MockMvcRequestBuilders.put(URL).content(invalidResponse).contentType(MediaType.APPLICATION_JSON)).andDo(MockMvcResultHandlers.print())
+                .andExpect(MockMvcResultMatchers.status().isBadRequest()).andReturn();
+        var error = mvcResult.getResolvedException().getMessage();
+        Assertions.assertThat(error).contains(expectedError);
+
+    }
+
+    private static Stream<Arguments> postParameterizedTest() {
+        var allRequiredError = allRequiredError();
+        var emailIsRequiredError = emailIsRequiredError();
+        return Stream.of(
+                Arguments.of("user/post-request-fields-blank-404.json",allRequiredError),
+                Arguments.of("user/post-request-fields-null-404.json",allRequiredError),
+                Arguments.of("user/post-request-email-invalid-404.json",emailIsRequiredError)
+        );
+    }
+    private static Stream<Arguments> putParameterizedTest() {
+        var allRequiredError = allRequiredError();
+        allRequiredError.add("The field 'id' cannot be null");
+        var emailIsRequiredError = emailIsRequiredError();
+        return Stream.of(
+                Arguments.of("user/put-request-fields-blank-404.json",allRequiredError),
+                Arguments.of("user/put-request-fields-null-404.json",allRequiredError),
+                Arguments.of("user/put-request-email-invalid-404.json",emailIsRequiredError)
+        );
+    }
+    private static List<String> allRequiredError(){
+        var firstNameError = "The field 'firstName' is required";
+        var lastNameError = "The field 'lastName' is required";
+        var emailIsRequiredError = "The field 'email' is required";
+        return new ArrayList<>(List.of(firstNameError, lastNameError, emailIsRequiredError));
+    }
+    private static List<String> emailIsRequiredError() {
+        var emailInvalidError = "The field 'email' is not valid";
+        return Collections.singletonList(emailInvalidError);
+    }
 
 }
