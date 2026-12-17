@@ -1,0 +1,8 @@
+spring:
+  application:
+    name: user_service
+  datasource:
+    url: jdbc:h2:mem:testdb;DB_CLOSE_DELAY=1;DB_CLOSE_ON_EXIT=false;
+    username: sa
+  jpa:
+    show-sql: true
