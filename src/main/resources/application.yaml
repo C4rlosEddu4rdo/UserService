@@ -2,7 +2,7 @@ spring:
   application:
     name: user_service
   datasource:
-    url: jdbc:mysql://localhost:3306/user_service?useTimezone=true&useTimezone=UTC&createDatabaseIfNotExist=true
+    url: jdbc:mysql://localhost:3306/user_service?useTimezone=UTC&createDatabaseIfNotExist=true
     username: ${ENV_MYSQL_USER}
     password: ${ENV_MYSQL_PASSWORD}
   threads:
@@ -10,6 +10,8 @@ spring:
       enabled: true
   jpa:
     show-sql: true
+    hibernate:
+      ddl-auto: update
 server:
   port: 8081
   tomcat:

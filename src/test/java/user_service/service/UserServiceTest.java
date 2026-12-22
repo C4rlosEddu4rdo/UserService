@@ -7,11 +7,11 @@ import org.junit.jupiter.api.extension.ExtendWith;
 import org.mockito.BDDMockito;
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
-import org.mockito.Mockito;
 import org.mockito.junit.jupiter.MockitoExtension;
 import org.springframework.web.server.ResponseStatusException;
 import user_service.commons.UserUtil;
 import user_service.domain.User;
+import user_service.repository.UserHardCodeRepository;
 import user_service.repository.UserRepository;
 
 import java.util.ArrayList;
@@ -35,22 +35,22 @@ public class UserServiceTest {
 
     @Test
     void listAllOrFindByName_ReturnListOfUsers_WhenArgumentIsNull() {
-        BDDMockito.when(userRepository.listAllUsers()).thenReturn(userList);
+        BDDMockito.when(userRepository.findAll()).thenReturn(userList);
         var usersNull = userService.listAllOrFindByName(null);
         Assertions.assertThat(usersNull).isNotEmpty().hasSameElementsAs(userList);
     }
     @Test
     void listAllOrFindByName_ReturnEmptyList_WhenUserNotFound() {
         var name = "not found";
-        BDDMockito.when(userRepository.listByFirstName(name)).thenReturn(Collections.emptyList());
+        BDDMockito.when(userRepository.findByFirstNameIgnoreCase(name)).thenReturn(Collections.emptyList());
         var usersNotFound = userService.listAllOrFindByName(name);
         Assertions.assertThat(usersNotFound).isNotNull().isEmpty();
     }
     @Test
     void listAllOrFindByName_ReturnOnrOrMore_WhenUserNotFound() {
         var firstUser = userList.getFirst();
-        BDDMockito.when(userRepository.listByFirstName(firstUser.getFirstName())).thenReturn(List.of(firstUser));
-        var users = userRepository.listByFirstName(firstUser.getFirstName());
+        BDDMockito.when(userRepository.findByFirstNameIgnoreCase(firstUser.getFirstName())).thenReturn(List.of(firstUser));
+        var users = userRepository.findByFirstNameIgnoreCase(firstUser.getFirstName());
         Assertions.assertThat(users).isNotEmpty().containsExactly(firstUser);
     }
     @Test
@@ -97,7 +97,7 @@ public class UserServiceTest {
                 .firstName("newName").lastName("newName").email("newEmail@gamil.com").build();
         BDDMockito.when(userRepository.findById(firstUser.getId())).thenReturn(Optional.of(firstUser));
         Assertions.assertThatNoException().isThrownBy(() -> userService.update(userUpdate));
-        BDDMockito.then(userRepository).should().update(firstUser);
+        BDDMockito.then(userRepository).should().save(firstUser);
     }
     @Test
     void update_ThrownResponseStatusException_WhenUserNotFound() {

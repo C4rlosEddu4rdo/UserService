@@ -10,11 +10,12 @@ import java.util.List;
 
 @Service
 @RequiredArgsConstructor
+
 public class UserService {
     private final UserRepository userRepository;
 
     public List<User> listAllOrFindByName(String firstName) {
-        return firstName == null ? userRepository.listAllUsers() : userRepository.listByFirstName(firstName);
+        return firstName == null ? userRepository.findAll() : userRepository.findByFirstNameIgnoreCase(firstName);
     }
 
     public User findByIdOrElseThrow(long id) {
@@ -32,7 +33,7 @@ public class UserService {
 
     public void update(User user) {
         findByIdOrElseThrow(user.getId());
-        userRepository.update(user);
+        userRepository.save(user);
     }
 
 
